@@ -1,0 +1,41 @@
+# Repositorio público: solo entra lo que está en esta lista.
+# Todo lo demás (evidencia completa, copias del sitio, presentación con detalles técnicos,
+# documentos con datos del hosting) se queda en este equipo.
+
+/*
+!/.gitignore
+!/README.md
+!/assets/
+!/docs/
+!/galeria/
+!/local/
+!/presentacion_publica/
+!/scripts/
+
+# Documentos internos: datos del hosting, configuración de pagos y procedimientos en producción
+/docs/ELAB-6_respaldo_y_staging.md
+/docs/ELAB-10_arreglo_produccion.md
+/docs/ELAB-22_prueba_cursos_carrito.md
+/docs/solicitud_acceso_cpanel.md
+
+# Copia local: solo la configuración, nunca la base de datos ni las credenciales
+/local/respaldos/
+/local/.g4css
+
+# Copias del sitio y credenciales, estén donde estén (Ley 1581 de 2012)
+*.sql
+*.sql.gz
+*.wpress
+*.zip
+*.bundle
+.env
+.env.*
+!.env.example
+
+# Dependencias y temporales
+node_modules/
+assets/readme/_tmp.html
+Thumbs.db
+desktop.ini
+.DS_Store
+*.log

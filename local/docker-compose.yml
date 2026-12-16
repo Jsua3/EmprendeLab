@@ -1,0 +1,57 @@
+# Copia local de emprendelab.co para probar cambios sin tocar producción (ELAB-6).
+# Instrucciones en README.md de esta misma carpeta.
+# Las claves de abajo son solo para esta copia local; no son las de producción.
+name: emprendelab-local
+
+services:
+  db:
+    image: mariadb:10.11            # producción usa MariaDB 10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${DB_PASSWORD:-local-solo-pruebas}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-local-root-solo-pruebas}
+      MARIADB_MAX_ALLOWED_PACKET: 384M
+    volumes:
+      - db:/var/lib/mysql
+
+  wordpress:
+    image: wordpress:php8.2-apache   # producción usa PHP 8.2
+    restart: unless-stopped
+    depends_on: [db]
+    ports:
+      - "127.0.0.1:${LOCAL_PORT:-8088}:80"   # solo accesible desde este portátil (8080 lo usa otro programa)
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-local-solo-pruebas}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('DISABLE_WP_CRON', true);
+    volumes:
+      - wp:/var/www/html
+      - ./php-uploads.ini:/usr/local/etc/php/conf.d/zz-emprendelab.ini:ro
+
+  # WP-CLI para buscar/reemplazar en la base de datos: docker compose run --rm cli wp <comando>
+  cli:
+    image: wordpress:cli-php8.2
+    profiles: [tools]
+    depends_on: [db]
+    user: "33:33"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:-local-solo-pruebas}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('DISABLE_WP_CRON', true);
+    volumes:
+      - wp:/var/www/html
+      - ./php-uploads.ini:/usr/local/etc/php/conf.d/zz-emprendelab.ini:ro   # 512M: con 128M el sitio restaurado no carga en WP-CLI
+
+volumes:
+  db:
+  wp:
